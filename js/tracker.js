@@ -7,6 +7,29 @@
   const queue = [];
   let busy = false;
 
+  // Программы-превьюеры ссылок (iMessage, Telegram, WhatsApp, Instagram…) открывают сайт на пару секунд
+  // в невидимом браузере. Отсеиваем их: явные боты не отправляют ничего, а остальное уходит в бота
+  // только после того, как человек коснулся экрана или пробыл на странице 4 секунды.
+  const ua = navigator.userAgent;
+  const longSide = Math.max(screen.width, screen.height);
+  const isBot = navigator.webdriver === true
+    || /bot|crawl|spider|preview|facebookexternalhit|twitter|slack|discord|headless|lighthouse/i.test(ua)
+    || (/iPhone|iPad|Android/.test(ua) && longSide > 1400);
+  let human = false;
+  function confirmHuman() {
+    if (human || isBot) return;
+    human = true;
+    pump();
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach((ev) => addEventListener(ev, confirmHuman, { once: true, passive: true }));
+  let visibleTimer = null;
+  function armTimer() {
+    clearTimeout(visibleTimer);
+    if (document.visibilityState === "visible") visibleTimer = setTimeout(confirmHuman, 4000);
+  }
+  document.addEventListener("visibilitychange", armTimer);
+  armTimer();
+
   function stamp() {
     return new Date().toLocaleString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit", day: "2-digit", month: "2-digit" });
   }
@@ -19,7 +42,7 @@
   }
 
   async function pump() {
-    if (busy || !chatId) return;
+    if (busy || !chatId || !human) return;
     busy = true;
     while (queue.length) {
       const text = queue.shift();
@@ -33,13 +56,14 @@
   }
 
   function track(text) {
+    if (isBot) return;
     queue.push(`${text}\n🕰 ${stamp()} · на сайте ${elapsed()}`);
     pump();
   }
 
   // При закрытии вкладки — sendBeacon (успевает уйти)
   function beacon(text) {
-    if (!chatId) return;
+    if (!chatId || !human) return;
     navigator.sendBeacon(`${API}/sendMessage`, body(`${text}\n🕰 ${stamp()} · всего на сайте ${elapsed()}`));
   }
 
