@@ -7,73 +7,150 @@
   <meta name="theme-color" content="#05060f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,400&family=Marck+Script&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body class="locked">
   <canvas id="sky"></canvas>
   <div class="fog"></div>
 
-  <!-- Вступление -->
-  <section id="intro" class="screen intro">
-    <div class="moon-wrap" id="moon" role="button" tabindex="0" aria-label="Нажми на луну">
-      <div class="moon-glow"></div>
-      <div class="moon">
-        <span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span>
-        <span class="crater c4"></span><span class="crater c5"></span><span class="crater c6"></span>
-        <div class="moon-shadow"></div>
-      </div>
+  <!-- Луна (общая для всех экранов) -->
+  <div class="moon-wrap" id="moon" aria-hidden="true">
+    <div class="moon-glow"></div>
+    <div class="moon">
+      <span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span>
+      <span class="crater c4"></span><span class="crater c5"></span><span class="crater c6"></span>
     </div>
-    <p class="hint" id="hint">прикоснись к луне</p>
+  </div>
+
+  <!-- Музыка -->
+  <button id="musicBtn" class="music-btn hidden" aria-label="Музыка">♪</button>
+  <audio id="audio" loop preload="auto"></audio>
+  <div id="yt" class="yt-holder"></div>
+
+  <!-- 1. Замок -->
+  <section id="lock" class="screen lock active">
+    <p class="eyebrow fx">для той, чья ночь — самая длинная</p>
+    <h1 class="title fx"><span class="script">Анниса</span></h1>
+    <p class="lead fx">Этот подарок заперт на кодовое слово.</p>
+    <form id="lockForm" class="lock-form fx" autocomplete="off">
+      <div class="padlock" id="padlock">
+        <div class="shackle"></div>
+        <div class="lock-body"><span>☾</span></div>
+      </div>
+      <input id="codeInput" inputmode="numeric" maxlength="12" placeholder="··.··" aria-label="Кодовое слово" />
+      <button type="submit" class="btn">открыть</button>
+    </form>
+    <p class="hint fx" id="hint">подсказка: код — твоя ночь и день <span class="dim">(ДД.ММ)</span></p>
+    <p class="lock-msg" id="lockMsg"></p>
   </section>
 
-  <!-- Основное -->
-  <main id="story" class="story hidden">
-    <section class="screen chapter" data-section="Приветствие">
-      <p class="eyebrow reveal">в эту ночь луна светит ярче</p>
-      <h1 class="title reveal"><span class="script">Анниса</span></h1>
-      <p class="lead reveal">Сегодня даже звёзды собрались, чтобы сказать тебе одно —</p>
-      <p class="big reveal">с днём рождения.</p>
-      <div class="scroll-cue reveal">↓</div>
-    </section>
+  <!-- 2. Хаб с мини-играми -->
+  <section id="hub" class="screen hub">
+    <p class="eyebrow fx">замок открыт ✦</p>
+    <h2 class="fx">Открой подарок</h2>
+    <p class="lead small fx">Пройди четыре маленьких испытания — каждое приближает к конверту.</p>
 
-    <section class="screen chapter" data-section="Про луну">
-      <p class="lead words">Говорят, луна светит не своим светом. Но некоторые люди — светят своим. Ты из них.</p>
-      <p class="lead words delay">Ты умеешь делать тихие ночи тёплыми, а обычные дни — особенными.</p>
-    </section>
+    <div class="progress fx" aria-label="Прогресс">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div><div class="progress-moon" id="progressMoon">🌙</div></div>
+      <div class="progress-label"><span id="progressText">0%</span> · открой подарок</div>
+    </div>
 
-    <section class="screen chapter" data-section="Пожелания">
-      <h2 class="reveal">Я желаю тебе</h2>
-      <div class="cards">
-        <article class="card reveal" data-wish="Спокойствия"><span class="icon">☾</span><h3>Спокойствия</h3><p>Чтобы внутри всегда было тихо и светло, как в лунную ночь.</p></article>
-        <article class="card reveal" data-wish="Чудес"><span class="icon">✦</span><h3>Чудес</h3><p>Маленьких и больших — каждый день, без повода.</p></article>
-        <article class="card reveal" data-wish="Любви"><span class="icon">♡</span><h3>Любви</h3><p>Той, что греет сильнее любого солнца.</p></article>
-        <article class="card reveal" data-wish="Мечты"><span class="icon">✧</span><h3>Сбывшихся мечт</h3><p>Даже тех, которые ты пока боишься произнести вслух.</p></article>
+    <div class="games">
+      <button class="game-card fx" data-game="stars">
+        <span class="g-icon">🌠</span><h3>Звездопад</h3><p>Поймай месяцем 15 падающих звёзд. Тучи не лови!</p><span class="g-done">✓</span>
+      </button>
+      <button class="game-card fx" data-game="constellation">
+        <span class="g-icon">✨</span><h3>Твоё созвездие</h3><p>Соедини звёзды по порядку — и узнай, что прячет небо.</p><span class="g-done">✓</span>
+      </button>
+      <button class="game-card fx" data-game="phases">
+        <span class="g-icon">🌗</span><h3>Фазы Луны</h3><p>Расставь луны от новолуния до полнолуния.</p><span class="g-done">✓</span>
+      </button>
+      <button class="game-card fx" data-game="espresso">
+        <span class="g-icon">☕</span><h3>Двойной эспрессо</h3><p>Стань бариста: налей два идеальных шота.</p><span class="g-done">✓</span>
+      </button>
+    </div>
+
+    <div class="envelope-zone fx" id="envZone">
+      <p class="env-note" id="envNote">конверт откроется на 100%</p>
+      <div class="envelope locked" id="envelope" role="button" tabindex="0" aria-label="Конверт">
+        <div class="env-back"></div>
+        <div class="letter" id="letter"><span class="script">Для Аннисы</span></div>
+        <div class="env-front"></div>
+        <div class="env-flap" id="envFlap"></div>
+        <div class="env-seal" id="envSeal">♡</div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="screen chapter" data-section="Загадай желание">
-      <h2 class="reveal">Загадай желание</h2>
-      <p class="lead reveal">Напиши его звезде — она унесёт его туда, где желания сбываются.</p>
-      <form id="wishForm" class="wish-form reveal" autocomplete="off">
-        <input id="wishInput" type="text" maxlength="300" placeholder="Я загадываю…" />
-        <button type="submit">отпустить ✦</button>
-      </form>
-      <p class="wish-done" id="wishDone">Желание улетело к звёздам ✨</p>
-      <p class="small reveal">…или просто нажми на небо, чтобы запустить падающую звезду</p>
-    </section>
+  <!-- 3. Стихотворение -->
+  <section id="poem" class="screen poem">
+    <div class="poem-card">
+      <div class="poem-text" id="poemText">
+        <p>Пусть впереди нас ждёт немало новых дней,</p>
+        <p>Историй, встреч и тысячи затей.</p>
+        <p>Скучать тебе со мной я не позволю, обещаю,</p>
+        <p>А ты лишь доверься — я слово своё сдержу, я знаю.</p>
+        <p class="gap"></p>
+        <p>Ведь дружба — это больше, чем слова,</p>
+        <p>Она в моментах, что хранят сердца.</p>
+        <p>И знай, что среди множества дорог</p>
+        <p>Я нашей дружбе очень рад.</p>
+      </div>
+      <button class="btn ghost" id="toCongrats">дальше ↓</button>
+    </div>
+  </section>
 
-    <section class="screen chapter finale" data-section="Финал">
-      <p class="lead words">Пусть этот год будет таким же красивым, как ночное небо, —</p>
-      <p class="lead words delay">бесконечным, глубоким и полным света.</p>
-      <h2 class="script huge reveal">С днём рождения, Анниса</h2>
-      <p class="sign reveal">🌙</p>
+  <!-- 4. Поздравление (прокрутка + ScrollTrigger) -->
+  <main id="congrats" class="congrats hidden">
+    <section class="c-block c-hero">
+      <p class="eyebrow">21 декабря · самая длинная ночь года</p>
+      <h2 class="script huge split">Анниса, поздравляю тебя с днём рождения!</h2>
+      <div class="scroll-cue">↓</div>
+    </section>
+    <section class="c-block"><p class="c-text">Эта ночь и звёзды, солнце и голубое небо — сегодня всё это словно создано для тебя. Пусть мир вокруг будет таким же ярким, каким ты делаешь его сама.</p></section>
+    <section class="c-block"><p class="c-text">Я желаю тебе становиться ещё более сногсшибательной, оставаться сладкой пусичкой и одерживать всё больше побед — больших и маленьких!</p></section>
+    <section class="c-block"><p class="c-text">Спасибо тебе за то, что ты такая яркая, радостная и невероятно солнечная. За твою энергию, улыбку и ту особенную атмосферу, которую ты приносишь с собой.</p></section>
+    <section class="c-block"><p class="c-text">И помни: нам ещё столько всего предстоит пережить, столько историй создать и столько раз посмеяться до слёз.</p></section>
+    <section class="c-block c-final"><h2 class="script huge glow" id="finalLine">С днём рождения! ❤️</h2></section>
+
+    <!-- 5. Эспрессо-свидание -->
+    <section class="c-block espresso-date" id="dateBlock">
+      <div class="date-card">
+        <div class="cup-big">☕☕</div>
+        <h3>Двойной эспрессо за мной</h3>
+        <p class="small">Выбери день, когда тебе удобно встретиться, — я угощаю.</p>
+        <form id="dateForm" class="date-form">
+          <label>дата <input type="date" id="dateInput" required /></label>
+          <label>время <input type="time" id="timeInput" value="18:00" /></label>
+          <label class="wide">пожелания <input type="text" id="noteInput" maxlength="200" placeholder="кофейня, место, настроение…" /></label>
+          <button type="submit" class="btn">договорились ✦</button>
+        </form>
+        <button class="link-btn" id="laterBtn">пока не знаю, напишу позже</button>
+        <p class="date-done" id="dateDone"></p>
+      </div>
     </section>
   </main>
 
+  <!-- Модальное окно для игр -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+      <h3 id="gameTitle"></h3>
+      <p class="game-status" id="gameStatus"></p>
+      <div class="game-area" id="gameArea"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/tracker.js"></script>
   <script src="js/sky.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/games.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
