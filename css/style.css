@@ -160,29 +160,55 @@ h2 { font-weight: 300; font-size: clamp(2rem, 7vw, 3rem); margin-bottom: 8px; }
 .game-area canvas { width: 100%; border-radius: 14px; background: rgba(0, 0, 0, 0.25); display: block; }
 .win-msg { margin-top: 14px; font-family: var(--magic); font-size: 1.8rem; color: var(--gold); text-shadow: 0 0 18px rgba(255, 210, 122, 0.6); }
 
-/* Созвездие */
-.constellation svg { width: 100%; height: auto; display: block; border-radius: 14px; background: rgba(0, 0, 0, 0.25); }
-.c-star { cursor: pointer; }
-.c-star circle.core { fill: #fff; }
-.c-star text { fill: var(--dim); font-size: 13px; font-family: var(--serif); }
+.tiny { color: var(--dim); font-size: 0.9rem; margin-top: 8px; }
 
-/* Фазы луны */
-.phases-slots, .phases-pool { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.phases-slots { margin-bottom: 22px; }
-.slot { width: 56px; height: 56px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.25); display: grid; place-items: center; font-size: 2.2rem; }
-.phase { width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); font-size: 2.3rem; display: grid; place-items: center; }
-.phase.used { visibility: hidden; }
+/* Свечи */
+.cake-scene { position: relative; height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
+.candles { display: flex; gap: 22px; margin-bottom: -4px; z-index: 2; }
+.candle { position: relative; width: 12px; height: 60px; border-radius: 3px; background: repeating-linear-gradient(45deg, #fff 0 6px, #ffb3c6 6px 12px); cursor: pointer; }
+.candle::before { content: ""; position: absolute; inset: -30px -16px 0; } /* большая зона нажатия */
+.wick { position: absolute; left: 5px; top: -8px; width: 2px; height: 8px; background: #333; }
+.flame {
+  position: absolute; left: 50%; top: -34px; width: 16px; height: 26px; margin-left: -8px; transform-origin: 50% 100%;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff 0 20%, #ffe066 35%, #ff9a2e 70%, transparent 72%);
+  box-shadow: 0 0 20px 6px rgba(255, 190, 80, 0.55);
+}
+.smoke { position: absolute; left: 0; top: -30px; width: 12px; height: 12px; border-radius: 50%; background: rgba(200, 200, 220, 0.6); filter: blur(3px); }
+.cake { position: relative; width: 230px; height: 110px; border-radius: 14px 14px 18px 18px; background: linear-gradient(180deg, #7a4fd1, #4b2b8f); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.cake-top { position: absolute; left: 0; right: 0; top: 0; height: 26px; border-radius: 14px 14px 0 0; background: #fff4f8; }
+.cake-cream { position: absolute; left: 0; right: 0; top: 20px; height: 18px; background: radial-gradient(circle at 12px 0, #fff4f8 11px, transparent 12px) 0 0 / 24px 18px repeat-x; }
+.cake-moon { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); color: #ffe7a8; font-size: 2rem; text-shadow: 0 0 10px #ffd27a; }
 
-/* Эспрессо */
-.espresso .machine { position: relative; height: 220px; display: flex; align-items: flex-end; justify-content: center; }
-.espresso .cup { position: relative; width: 110px; height: 90px; border: 4px solid #f1e2bd; border-top: none; border-radius: 0 0 40px 40px; overflow: hidden; }
-.espresso .cup::after { content: ""; position: absolute; right: -26px; top: 14px; width: 22px; height: 34px; border: 4px solid #f1e2bd; border-left: none; border-radius: 0 16px 16px 0; }
-.espresso .coffee { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: linear-gradient(180deg, #c58a4a, #4a2a12); }
-.espresso .stream { position: absolute; top: 0; left: 50%; width: 6px; margin-left: -3px; height: 0; background: linear-gradient(#6b3e1c, #3b2210); border-radius: 3px; }
-.meter { position: relative; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); margin: 18px 4px 12px; overflow: hidden; }
-.meter .zone { position: absolute; top: 0; bottom: 0; background: rgba(255, 210, 122, 0.35); box-shadow: inset 0 0 10px rgba(255, 210, 122, 0.6); }
-.meter .needle { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; left: 0; }
-.shots { font-size: 1.6rem; margin-top: 6px; letter-spacing: 0.3em; }
+/* Сотри облака */
+.scratch-wrap { position: relative; height: 240px; border-radius: 16px; overflow: hidden; }
+.scratch-secret {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px;
+  background: radial-gradient(circle at 50% 40%, #fff3c4, #ffc773 60%, #ff9a6b);
+}
+.secret-big { font-family: var(--magic); font-size: 2rem; line-height: 1.15; color: #6b2a00; }
+.secret-small { color: #8a4a12; font-size: 1rem; }
+.scratch-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+
+/* Подарок-убегашка */
+.run-field { position: relative; height: 320px; border-radius: 16px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
+.run-gift { position: absolute; left: calc(50% - 45px); top: calc(50% - 45px); width: 90px; height: 90px; font-size: 4rem; background: none; border: none; filter: drop-shadow(0 0 14px rgba(255, 140, 170, 0.6)); touch-action: none; }
+.coupon {
+  position: absolute; left: 50%; top: 50%; width: 250px; margin: -75px 0 0 -125px; padding: 18px; border-radius: 16px;
+  display: flex; flex-direction: column; gap: 4px; color: #3a1d00;
+  background: linear-gradient(135deg, #fff3c4, #ffd27a); border: 2px dashed #b07a1a; box-shadow: 0 0 40px rgba(255, 210, 122, 0.5);
+}
+.coupon b { font-family: var(--magic); font-size: 1.9rem; font-weight: 400; }
+.coupon-tag { font-size: 0.75rem; letter-spacing: 0.2em; }
+
+/* Заряди луну */
+.charge-scene { height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+.charge-moon { position: relative; width: 130px; height: 130px; touch-action: none; cursor: pointer; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cm-glow { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, 0.7), transparent 65%); opacity: 0.3; }
+.cm-body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffaf0, #e9dcb8 60%, #c9b78f); box-shadow: 0 0 30px rgba(255, 230, 170, 0.5); }
+.charge-ring { width: 220px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.charge-fill { width: 0; height: 100%; background: linear-gradient(90deg, #8f7bff, #ffd27a, #ff7a9a); }
+.flash { position: fixed; inset: 0; background: #fff8e0; z-index: 34; pointer-events: none; }
 
 /* ---------- Стих ---------- */
 .poem { padding: 40px 18px; }
@@ -226,7 +252,7 @@ h2 { font-weight: 300; font-size: clamp(2rem, 7vw, 3rem); margin-bottom: 8px; }
   border: 1px solid rgba(255, 231, 168, 0.5); background: rgba(20, 24, 52, 0.75); font-size: 1.3rem; color: var(--gold);
 }
 .music-btn.off { opacity: 0.5; text-decoration: line-through; }
-.yt-holder { position: fixed; width: 1px; height: 1px; left: -10px; bottom: 0; opacity: 0; pointer-events: none; }
+.yt-holder, #yt { position: fixed; width: 200px; height: 200px; left: 0; bottom: 0; opacity: 0.01; pointer-events: none; z-index: -1; }
 .toast {
   position: fixed; z-index: 40; left: 50%; bottom: 80px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px;
   background: rgba(20, 24, 52, 0.92); border: 1px solid rgba(255, 231, 168, 0.4); color: var(--gold); opacity: 0; pointer-events: none; white-space: nowrap;

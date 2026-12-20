@@ -1,57 +1,80 @@
-// Музыка: mp3 из папки music/ или (запасной вариант) YouTube-плеер.
+// Музыка: mp3 из папки music/ (если есть) или YouTube-плеер.
+// Браузеры запрещают звук до первого нажатия, поэтому музыка стартует по кнопке «открыть» в замке.
 (function () {
   const cfg = window.SITE_CONFIG || {};
+  const ids = (cfg.YOUTUBE_IDS || []).filter(Boolean);
   const audio = document.getElementById("audio");
   const btn = document.getElementById("musicBtn");
-  let mode = null; // "audio" | "yt" | null
-  let yt = null, ytReady = false, playing = false, wantPlay = false;
+  let audioOk = false, audioFailed = !cfg.MUSIC_FILE;
+  let yt = null, ytReady = false, ytIdx = 0, ytFailed = ids.length === 0;
+  let playing = false, wantPlay = false, started = false;
 
-  function setBtn() { btn.classList.toggle("off", !playing); }
-  setBtn();
+  function setBtn(on) {
+    playing = on;
+    btn.classList.toggle("off", !on);
+    if (on) gsap.killTweensOf(btn, "scale");
+  }
+  setBtn(false);
 
-  function loadYouTube() {
-    if (!cfg.YOUTUBE_ID) return;
-    mode = "yt";
+  // ---- mp3 ----
+  if (cfg.MUSIC_FILE) {
+    audio.src = cfg.MUSIC_FILE;
+    audio.addEventListener("canplay", () => { audioOk = true; }, { once: true });
+    audio.addEventListener("error", () => { audioFailed = true; if (wantPlay) play(); }, { once: true });
+  }
+
+  // ---- YouTube: грузим сразу, чтобы плеер был готов к моменту ввода кода ----
+  if (ids.length) {
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
     window.onYouTubeIframeAPIReady = function () {
       yt = new YT.Player("yt", {
-        width: 1, height: 1, videoId: cfg.YOUTUBE_ID,
-        playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: cfg.YOUTUBE_ID, playsinline: 1 },
-        events: { onReady: () => { ytReady = true; if (wantPlay) play(); } },
+        width: 200, height: 200, videoId: ids[0],
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => { ytReady = true; if (wantPlay && useYT()) play(); },
+          onStateChange: (e) => {
+            if (!useYT()) return;
+            if (e.data === YT.PlayerState.PLAYING) setBtn(true);
+            if (e.data === YT.PlayerState.PAUSED) setBtn(false);
+            if (e.data === YT.PlayerState.ENDED) { yt.seekTo(0); yt.playVideo(); }
+          },
+          onError: () => {
+            // видео запрещено встраивать или удалено — пробуем следующее
+            ytIdx++;
+            if (ytIdx < ids.length) { yt.loadVideoById(ids[ytIdx]); if (!wantPlay) yt.pauseVideo(); }
+            else { ytFailed = true; if (audioFailed) btn.classList.add("hidden"); }
+          },
+        },
       });
     };
   }
 
-  // Проверяем, есть ли mp3
-  if (cfg.MUSIC_FILE) {
-    audio.src = cfg.MUSIC_FILE;
-    audio.addEventListener("canplay", () => { if (!mode) mode = "audio"; if (wantPlay && !playing) play(); }, { once: true });
-    audio.addEventListener("error", () => {
-      if (cfg.YOUTUBE_ID) { if (mode !== "yt") loadYouTube(); }
-      else { mode = "none"; btn.classList.add("hidden"); }
-    }, { once: true });
-  } else {
-    loadYouTube();
-  }
+  const useYT = () => !audioOk && audioFailed && !ytFailed;
 
   function play() {
     wantPlay = true;
-    if (mode === "audio") {
+    if (audioOk || (!audioFailed && cfg.MUSIC_FILE)) {
       audio.volume = 0;
-      audio.play().then(() => {
-        playing = true; setBtn();
-        gsap.to(audio, { volume: 0.6, duration: 3 });
-      }).catch(() => {});
-    } else if (mode === "yt" && ytReady) {
-      yt.setVolume(60); yt.playVideo(); playing = true; setBtn();
+      audio.play().then(() => { setBtn(true); gsap.to(audio, { volume: 0.6, duration: 3 }); }).catch(() => nudge());
+    } else if (useYT() && ytReady) {
+      yt.unMute(); yt.setVolume(60); yt.playVideo();
+      setTimeout(() => { if (!playing) nudge(); }, 2500);
     }
   }
   function pause() {
-    wantPlay = false; playing = false; setBtn();
-    if (mode === "audio") audio.pause();
-    else if (mode === "yt" && ytReady) yt.pauseVideo();
+    wantPlay = false; setBtn(false);
+    audio.pause();
+    if (ytReady) yt.pauseVideo();
+  }
+
+  // Если браузер всё-таки не дал включить звук — мягко подсвечиваем кнопку
+  function nudge() {
+    if (playing || !started) return;
+    gsap.to(btn, { scale: 1.25, repeat: 7, yoyo: true, duration: 0.5, ease: "sine.inOut" });
+    const t = document.getElementById("toast");
+    if (t) { t.textContent = "нажми ♪, чтобы включить музыку"; gsap.timeline().to(t, { opacity: 1, duration: 0.4 }).to(t, { opacity: 0, duration: 0.4, delay: 3 }); }
   }
 
   btn.addEventListener("click", () => {
@@ -59,19 +82,12 @@
     else { play(); window.Tracker.track("🔊 Включила музыку"); }
   });
 
-  // Вызывается при первом жесте пользователя (открытие замка)
+  // Вызывается прямо в обработчике клика «открыть» — так браузер разрешает звук
   function start() {
-    if (mode === "none") return;
+    started = true;
     btn.classList.remove("hidden");
     gsap.from(btn, { scale: 0, rotate: -180, duration: 0.8, ease: "back.out(2)" });
-    if (mode === "yt") { play(); return; }
-    // audio.play() вызывается прямо в обработчике клика — так браузер разрешит звук
-    wantPlay = true;
-    audio.volume = 0;
-    audio.play().then(() => {
-      mode = "audio"; playing = true; setBtn();
-      gsap.to(audio, { volume: 0.6, duration: 3 });
-    }).catch(() => {});
+    play();
   }
 
   window.Music = { start, play, pause };

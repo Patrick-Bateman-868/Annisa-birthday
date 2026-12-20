@@ -263,6 +263,7 @@
       scale: 0.4, opacity: 0, rotate: -6, ease: "back.out(1.7)", duration: 1.4,
       scrollTrigger: { trigger: "#finalLine", start: "top 80%", toggleActions: "play none none reverse", onEnter: () => {
         for (let i = 0; i < 6; i++) gsap.delayedCall(i * 0.15, () => window.Sky.shoot());
+        window.Games.Fireworks.launch(7);
       } },
     });
     gsap.to("#finalLine", { scale: 1.06, repeat: -1, yoyo: true, duration: 1.2, ease: "sine.inOut" });

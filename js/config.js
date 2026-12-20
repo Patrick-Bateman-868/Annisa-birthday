@@ -16,7 +16,7 @@ window.SITE_CONFIG = {
   // Музыка: Arctic Monkeys — No. 1 Party Anthem.
   // Вариант 1 (лучше): положи файл в папку music/ с именем party-anthem.mp3.
   MUSIC_FILE: "music/party-anthem.mp3",
-  // Вариант 2: id видео на YouTube (часть ссылки после watch?v=), например "abc123XYZ_-".
-  // Используется, если mp3-файла нет.
-  YOUTUBE_ID: "",
+  // Вариант 2 (работает сразу): YouTube. Первое — официальная загрузка от лейбла Domino,
+  // второе — запасное, если первое нельзя встроить.
+  YOUTUBE_IDS: ["mGUjVbsYG6E", "dtr8sYswtKM"],
 };
