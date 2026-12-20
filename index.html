@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Аннисе 🌙</title>
+  <meta name="theme-color" content="#05060f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="fog"></div>
+
+  <!-- Вступление -->
+  <section id="intro" class="screen intro">
+    <div class="moon-wrap" id="moon" role="button" tabindex="0" aria-label="Нажми на луну">
+      <div class="moon-glow"></div>
+      <div class="moon">
+        <span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span>
+        <span class="crater c4"></span><span class="crater c5"></span><span class="crater c6"></span>
+        <div class="moon-shadow"></div>
+      </div>
+    </div>
+    <p class="hint" id="hint">прикоснись к луне</p>
+  </section>
+
+  <!-- Основное -->
+  <main id="story" class="story hidden">
+    <section class="screen chapter" data-section="Приветствие">
+      <p class="eyebrow reveal">в эту ночь луна светит ярче</p>
+      <h1 class="title reveal"><span class="script">Анниса</span></h1>
+      <p class="lead reveal">Сегодня даже звёзды собрались, чтобы сказать тебе одно —</p>
+      <p class="big reveal">с днём рождения.</p>
+      <div class="scroll-cue reveal">↓</div>
+    </section>
+
+    <section class="screen chapter" data-section="Про луну">
+      <p class="lead words">Говорят, луна светит не своим светом. Но некоторые люди — светят своим. Ты из них.</p>
+      <p class="lead words delay">Ты умеешь делать тихие ночи тёплыми, а обычные дни — особенными.</p>
+    </section>
+
+    <section class="screen chapter" data-section="Пожелания">
+      <h2 class="reveal">Я желаю тебе</h2>
+      <div class="cards">
+        <article class="card reveal" data-wish="Спокойствия"><span class="icon">☾</span><h3>Спокойствия</h3><p>Чтобы внутри всегда было тихо и светло, как в лунную ночь.</p></article>
+        <article class="card reveal" data-wish="Чудес"><span class="icon">✦</span><h3>Чудес</h3><p>Маленьких и больших — каждый день, без повода.</p></article>
+        <article class="card reveal" data-wish="Любви"><span class="icon">♡</span><h3>Любви</h3><p>Той, что греет сильнее любого солнца.</p></article>
+        <article class="card reveal" data-wish="Мечты"><span class="icon">✧</span><h3>Сбывшихся мечт</h3><p>Даже тех, которые ты пока боишься произнести вслух.</p></article>
+      </div>
+    </section>
+
+    <section class="screen chapter" data-section="Загадай желание">
+      <h2 class="reveal">Загадай желание</h2>
+      <p class="lead reveal">Напиши его звезде — она унесёт его туда, где желания сбываются.</p>
+      <form id="wishForm" class="wish-form reveal" autocomplete="off">
+        <input id="wishInput" type="text" maxlength="300" placeholder="Я загадываю…" />
+        <button type="submit">отпустить ✦</button>
+      </form>
+      <p class="wish-done" id="wishDone">Желание улетело к звёздам ✨</p>
+      <p class="small reveal">…или просто нажми на небо, чтобы запустить падающую звезду</p>
+    </section>
+
+    <section class="screen chapter finale" data-section="Финал">
+      <p class="lead words">Пусть этот год будет таким же красивым, как ночное небо, —</p>
+      <p class="lead words delay">бесконечным, глубоким и полным света.</p>
+      <h2 class="script huge reveal">С днём рождения, Анниса</h2>
+      <p class="sign reveal">🌙</p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
